@@ -134,7 +134,8 @@ final class Monitor {
   func preview(_ device: Device, role: PartRole, kind: AlertKind) {
     let rule = settings.alerts.rule(device: device.id, role: role)
     let percent = kind == .low ? rule.low ?? AlertRule.startLow : rule.high ?? AlertRule.startHigh
-    presenter.show(Self.alertItem(device, role: role, percent: percent, charging: kind == .high), kind: kind, style: rule.style)
+    presenter.show(Self.alertItem(device, role: role, percent: percent, charging: kind == .high), kind: kind, style: rule.style,
+                   preview: true)
   }
 
   private static func alertItem(_ device: Device, role: PartRole, percent: Int, charging: Bool) -> BatteryItem {
@@ -146,6 +147,13 @@ final class Monitor {
     let now = Date.now
     let before = snapshot.items(now: now)
     snapshot.merge(readings, from: source, at: now)
+    // Low only: a full battery still on its cable often reports "not charging" (a Mac at its charge
+    // limit, a full iPhone or case), which would close a Charged circle before the owner sees it.
+    // Only batteries read just now: one that went away keeps its circle until clicked.
+    presenter.dismiss { item, kind in
+      guard kind == .low, let part = readings.first(where: { $0.id == item.deviceID })?.part(item.role) else { return false }
+      return !settings.alerts.rule(device: item.deviceID, role: item.role).holds(kind, for: part)
+    }
     for device in readings {
       for alert in engine.evaluate(device, settings: settings.alerts) {
         let item = Self.alertItem(device, role: alert.role, percent: alert.percent, charging: device.part(alert.role)?.charging ?? false)

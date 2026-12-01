@@ -38,6 +38,18 @@ final class AlertEngineTests: XCTestCase {
     XCTAssertEqual(engine.evaluate(reading(100, charging: true, role: .case), settings: custom), [])
   }
 
+  func testHoldsUntilPluggedInUnpluggedOrPastTheLevel() {
+    let rule = AlertRule(low: 20, high: 80)
+    func part(_ percent: Int, _ charging: Bool) -> Part { Part(role: .main, percent: percent, charging: charging) }
+    XCTAssertTrue(rule.holds(.low, for: part(20, false)))
+    XCTAssertFalse(rule.holds(.low, for: part(15, true)), "plugged in")
+    XCTAssertFalse(rule.holds(.low, for: part(21, false)), "above the level")
+    XCTAssertTrue(rule.holds(.high, for: part(80, true)))
+    XCTAssertFalse(rule.holds(.high, for: part(90, false)), "unplugged")
+    XCTAssertFalse(rule.holds(.high, for: part(79, true)), "below the level")
+    XCTAssertFalse(AlertRule.off.holds(.low, for: part(5, false)), "switched off")
+  }
+
   func testBatteryWithoutRuleNeverAlerts() {
     var engine = AlertEngine()
     XCTAssertEqual(engine.evaluate(reading(1, charging: false, role: .right), settings: settings), [])

@@ -7,27 +7,37 @@ import UserNotifications
 
 /// Shows an alert as a system notification or as a ring in the centre of the screen.
 /// Centre alerts queue one at a time, never take focus, and close on a click. `.circle` also
-/// closes by itself after 3 s; `.circleUntilClicked` waits for the click.
+/// closes by itself after 3 s; `.circleUntilClicked` waits for the click, or for `dismiss`.
 @MainActor
 final class AlertPresenter {
   private struct Pending {
     let item: BatteryItem
     let kind: AlertKind
     let untilClicked: Bool
+    let preview: Bool
   }
 
   private var queue: [Pending] = []
   private var panel: NSPanel?
+  private var current: Pending?
   private let log = Logger(subsystem: "com.akim.batteries", category: "alerts")
 
-  func show(_ item: BatteryItem, kind: AlertKind, style: AlertStyle) {
+  /// `preview`: the owner's Preview button. Its level is made up, so `dismiss` leaves it alone.
+  func show(_ item: BatteryItem, kind: AlertKind, style: AlertStyle, preview: Bool = false) {
     switch style {
     case .notification:
       notify(item, kind: kind)
     case .circle, .circleUntilClicked:
-      queue.append(Pending(item: item, kind: kind, untilClicked: style == .circleUntilClicked))
+      queue.append(Pending(item: item, kind: kind, untilClicked: style == .circleUntilClicked, preview: preview))
       if panel == nil { showNext() }
     }
+  }
+
+  /// Drops circles whose battery is no longer in the state they report, shown or still queued,
+  /// e.g. a low battery now charging.
+  func dismiss(where resolved: (BatteryItem, AlertKind) -> Bool) {
+    queue.removeAll { !$0.preview && resolved($0.item, $0.kind) }
+    if let current, !current.preview, resolved(current.item, current.kind), let panel { close(panel) }
   }
 
   /// Asks for permission the first time a notification is due; later calls return the stored answer.
@@ -52,9 +62,11 @@ final class AlertPresenter {
   private func showNext() {
     guard !queue.isEmpty else {
       panel = nil
+      current = nil
       return
     }
     let next = queue.removeFirst()
+    current = next
     let panel = makePanel(AlertHUDView(item: next.item, kind: next.kind, untilClicked: next.untilClicked))
     self.panel = panel
     panel.alphaValue = 0

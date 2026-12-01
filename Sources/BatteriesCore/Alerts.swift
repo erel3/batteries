@@ -32,6 +32,16 @@ public struct AlertRule: Codable, Equatable, Sendable {
   /// Where a side starts when the owner switches it on.
   public static let startLow = 20
   public static let startHigh = 80
+
+  /// Whether `part` is in the state a `kind` alert reports: discharging at or below `low`, or charging
+  /// at or above `high`. A Low Battery circle waiting for a click closes once this turns false (plugged
+  /// in, or above the level); a switched-off side never holds.
+  public func holds(_ kind: AlertKind, for part: Part) -> Bool {
+    switch kind {
+    case .low: low.map { !part.charging && part.percent <= $0 } ?? false
+    case .high: high.map { part.charging && part.percent >= $0 } ?? false
+    }
+  }
 }
 
 /// The owner's rules per device and per part (an AirPods case drains differently from the buds).
@@ -92,7 +102,7 @@ public struct AlertEngine: Codable, Equatable, Sendable {
         let key = "\(device.id)/\(part.role.rawValue)/low"
         if fired.contains(key) {
           if part.charging || part.percent >= low + hysteresis { fired.remove(key) }
-        } else if !part.charging && part.percent <= low {
+        } else if rule.holds(.low, for: part) {
           fired.insert(key)
           alerts.append(Alert(deviceID: device.id, deviceName: device.name, role: part.role, kind: .low, percent: part.percent, style: rule.style))
         }
@@ -101,7 +111,7 @@ public struct AlertEngine: Codable, Equatable, Sendable {
         let key = "\(device.id)/\(part.role.rawValue)/high"
         if fired.contains(key) {
           if !part.charging || part.percent <= high - hysteresis { fired.remove(key) }
-        } else if part.charging && part.percent >= high {
+        } else if rule.holds(.high, for: part) {
           fired.insert(key)
           alerts.append(Alert(deviceID: device.id, deviceName: device.name, role: part.role, kind: .high, percent: part.percent, style: rule.style))
         }
