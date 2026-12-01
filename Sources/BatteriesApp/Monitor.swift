@@ -1,5 +1,6 @@
 import AppKit
 import BatteriesCore
+import GameController
 import Observation
 import os
 import SwiftUI
@@ -24,6 +25,7 @@ struct AppSettings: Codable, Equatable {
 /// Reads every source on its own schedule, keeps the last-known snapshot in the App Group container
 /// for the widget, and raises alerts.
 /// Power sources: every 60 s. They only report what bluetoothd already holds, so a read costs no radio time.
+/// Game controllers: with power sources, and as each connects or leaves.
 /// iPhone: every 5 min, over usbmuxd. Both again on wake.
 @MainActor @Observable
 final class Monitor {
@@ -69,6 +71,12 @@ final class Monitor {
       }
     }
     listenForPhones()
+    // The framework finds controllers a moment after launch; read each as it connects or leaves.
+    for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+        MainActor.assumeIsolated { self?.refreshControllers() }
+      }
+    }
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated {
         self?.refreshPowerSources()
@@ -77,8 +85,14 @@ final class Monitor {
     }
   }
 
+  /// Controllers ride along: like power sources, a read only asks what macOS already holds.
   func refreshPowerSources() {
     apply(PowerSources.read(), from: .powerSources)
+    refreshControllers()
+  }
+
+  func refreshControllers() {
+    apply(GameControllers.read(), from: .controllers)
   }
 
   func refreshPhone() async {

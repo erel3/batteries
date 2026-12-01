@@ -54,7 +54,7 @@
       "error_message": "Significant refactor of AlertPresenter.swift",
       "file": "Sources/BatteriesApp/AlertPresenter.swift",
       "root_cause": "3 lines replaced/restructured",
-      "fix": "Rewrote 4\u21924 lines (3 removed)",
+      "fix": "Rewrote 4→4 lines (3 removed)",
       "tags": [
         "auto-detected",
         "refactor",
@@ -170,6 +170,70 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-11-21T03:20:00Z"
+    },
+    {
+      "id": "bug-011",
+      "timestamp": "2026-11-29T09:42:35.878Z",
+      "error_message": "Null/undefined access in Alerts.swift",
+      "file": "Sources/BatteriesCore/Alerts.swift",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-29T09:42:35.878Z"
+    },
+    {
+      "id": "bug-012",
+      "timestamp": "2026-11-29T09:42:37.112Z",
+      "error_message": "Significant refactor of AlertPresenter.swift",
+      "file": "Sources/BatteriesApp/AlertPresenter.swift",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 22→32 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-29T09:42:37.112Z"
+    },
+    {
+      "id": "bug-013",
+      "timestamp": "2026-11-29T09:42:38.158Z",
+      "error_message": "Null/undefined access in Monitor.swift",
+      "file": "Sources/BatteriesApp/Monitor.swift",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-29T09:42:38.158Z"
+    },
+    {
+      "id": "bug-014",
+      "timestamp": "2026-11-29T09:52:44.673Z",
+      "error_message": "Null/undefined access in Monitor.swift",
+      "file": "Sources/BatteriesApp/Monitor.swift",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-29T09:52:44.673Z"
     }
   ]
 }

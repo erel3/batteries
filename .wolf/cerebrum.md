@@ -18,6 +18,8 @@ budget_tokens: 2000
 - No menu bar icon; nothing acts without the owner's control; no self-updating. Owner skips remaining questions with "build core" — default the rest and say so.
 
 ## Key Learnings
+- [2026-12-01] DualSense battery is not in accessory power sources (`pmset -g accps`) nor in IORegistry; only `GCController.controllers()[].battery` (GameController framework) has it, same as System Settings › Game Controllers. List is empty until the framework discovers controllers (`GCControllerDidConnect`).
+- [2026-12-01] A full battery still on its cable often reports `Is Charging = false` (Mac at charge limit, full iPhone/case). Never treat "not charging" as "unplugged": Charged circles stay until clicked; only Low circles auto-close.
 - [2026-11-25] Widget shows "Updated N ago" / "Open Batteries" when the app is silent >30 min (Snapshot.updated heartbeat, set on every save). Same signal as the Expenses app widget; keep the two consistent.
 - [2026-11-23] appctl (~/.local/bin/appctl) finds an app's GitHub repo from a github.com/<owner>/<repo> URL in the binary (General pane "Source Code on GitHub" link) and reads releases/latest unauthenticated: the repo must be public with releases. Without it, it name-matches an unrelated Homebrew cask "batteries". Release = `just release` (needs RELEASE_NOTES.md, clean tree; bumps VERSION, notarizes, tags, pushes, gh release).
 - [2026-11-21] iPhone reads are event-driven: Usbmux.listen (needs kLibUSBMuxVersion 3) fires on Attached/Detached, Monitor reads at once; 5 min poll stays for level changes. A locked iPhone drops off Wi-Fi in usbmuxd within minutes.

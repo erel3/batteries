@@ -62,3 +62,15 @@ final class PowerSourcesTests: XCTestCase {
     XCTAssertEqual(devices[0].parts[0].percent, 25)
   }
 }
+
+final class GameControllersTests: XCTestCase {
+  func testControllerBecomesGamepadWithStableID() {
+    let devices = GameControllers.parse([
+      .init(name: "DualSense Wireless Controller", level: 0.95, charging: false),
+      .init(name: "DualSense Wireless Controller", level: 0.3, charging: true)
+    ])
+    XCTAssertEqual(devices.map(\.id), ["controller-DualSense Wireless Controller", "controller-DualSense Wireless Controller-2"])
+    XCTAssertEqual(devices.map(\.kind), [.gamepad, .gamepad])
+    XCTAssertEqual(devices.map(\.parts), [[Part(role: .main, percent: 95, charging: false)], [Part(role: .main, percent: 30, charging: true)]])
+  }
+}

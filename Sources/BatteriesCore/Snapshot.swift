@@ -3,7 +3,7 @@ import Foundation
 /// Which reader a device's values came from. Each reader is merged on its own schedule, so a
 /// phone read never marks the keyboard as away and the other way round.
 public enum Source: String, Codable, Sendable {
-  case powerSources, iphone
+  case powerSources, iphone, controllers
 }
 
 /// The last value ever seen for a device, and whether the latest read of its source still saw it.
