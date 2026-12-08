@@ -34,12 +34,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   }
 
   /// An agent app shows no menu bar, but key equivalents still come from its main menu:
-  /// without one, ⌘W and ⌘Q do nothing. ⌘W closes the window and keeps alerts running;
-  /// ⌘Q quits, as everywhere else.
+  /// without one, ⌘W and ⌘Q do nothing. Both close the window and keep alerts and the widget
+  /// running (owner, 2026-12-08: a reflexive ⌘Q must not stop them); Quit is the button in General.
+  /// Logout and restart still quit: they do not come through a key press.
   static func mainMenu() -> NSMenu {
     let app = NSMenu()
     app.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-    app.addItem(withTitle: "Quit Batteries", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let commandQ = app.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q")
+    commandQ.isHidden = true
+    commandQ.allowsKeyEquivalentWhenHidden = true
+    app.addItem(withTitle: "Quit Batteries", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
     let root = NSMenuItem()
     root.submenu = app
     let menu = NSMenu()
@@ -48,11 +52,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
   }
 
   static func settingsWindow(_ view: SettingsView) -> NSWindow {
-    let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+    let host = NSHostingController(rootView: view)
+    // As in Expenses: the selected pane's navigationTitle becomes the window title, and SwiftUI
+    // owns the window's toolbar.
+    host.sceneBridgingOptions = [.toolbars, .title]
+    let window = NSWindow(contentViewController: host)
     window.title = "Batteries"
     // System Settings look: sidebar running to the top, title in a unified toolbar.
     window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
-    window.toolbar = NSToolbar()
     window.toolbarStyle = .unified
     window.isReleasedWhenClosed = false
     window.setContentSize(NSSize(width: 720, height: 540))

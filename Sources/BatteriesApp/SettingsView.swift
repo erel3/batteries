@@ -282,6 +282,8 @@ private struct GeneralPane: View {
       }
       Section {
         Button("Quit Batteries") { NSApp.terminate(nil) }
+      } footer: {
+        Text("⌘Q and ⌘W close the window; Batteries keeps alerts and the widget current. Quit stops them until Batteries opens again.")
       }
     }
     .formStyle(.grouped)
